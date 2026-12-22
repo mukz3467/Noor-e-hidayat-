@@ -1235,9 +1235,9 @@ fun HadithCard(
                 // Original Arabic Hadith Text matching Uthmani Quran calligraphy (dir="rtl", lang="ar")
                 com.example.ui.theme.QuranArabicText(
                     text = hadith.textArabic,
-                    fontSizeSp = resolvedArabicSize,
-                    lineHeightMultiplier = 2.25f,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSizeSp = (resolvedArabicSize * 0.92f).coerceIn(17f, 34f),
+                    lineHeightMultiplier = 2.2f,
+                    fontWeight = FontWeight.Medium,
                     color = com.example.ui.theme.NoorTextOnLight,
                     textAlign = TextAlign.Start,
                     baseStyle = MaterialTheme.typography.bodyLarge,

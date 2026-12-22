@@ -444,9 +444,9 @@ fun BookScriptureBlock(
             if (arabicText.isNotBlank()) {
                 com.example.ui.theme.QuranArabicText(
                     text = arabicText,
-                    fontSizeSp = 22f * textScale,
-                    lineHeightMultiplier = 2.25f,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSizeSp = 21f * textScale,
+                    lineHeightMultiplier = 2.2f,
+                    fontWeight = FontWeight.Medium,
                     color = NoorTextOnLight,
                     textAlign = TextAlign.Start,
                     baseStyle = MaterialTheme.typography.headlineSmall,

@@ -26,20 +26,20 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.ArabicFontOption
 import com.example.data.model.UiFontStyleOption
 
-// Authentic SIL Scheherazade New (Google Fonts v21, static weights 400/500/600/700) —
-// classic Uthmani Mushaf Naskh typeface engineered specifically for crisp Tashkeel/Harakat stacking
-// (zero missing glyphs, zero dotted-circle placeholders across all 6,236 ayahs, waqf marks ۖ ۗ ۘ ۙ ۚ ۛ ۜ,
-// silent rounded zero ۟ U+06DF, low meem ۭ U+06ED, honorifics ﷺ ﷻ ﷽, and Urdu characters).
-val ScheherazadeNewFontFamily = FontFamily(
-    Font(R.font.scheherazade_new, FontWeight.Thin),
-    Font(R.font.scheherazade_new, FontWeight.ExtraLight),
-    Font(R.font.scheherazade_new, FontWeight.Light),
-    Font(R.font.scheherazade_new, FontWeight.Normal),
-    Font(R.font.scheherazade_new_medium, FontWeight.Medium),
-    Font(R.font.scheherazade_new_semibold, FontWeight.SemiBold),
-    Font(R.font.scheherazade_new_bold, FontWeight.Bold),
-    Font(R.font.scheherazade_new_bold, FontWeight.ExtraBold),
-    Font(R.font.scheherazade_new_bold, FontWeight.Black)
+// Clean, balanced Google Fonts Noto Naskh Arabic (v44, static weights 400/500/600/700) —
+// neat, smooth, modern Mushaf-grade readability across all 6,236 Quran ayahs, Harakat/Tashkeel,
+// waqf marks (ۖ ۗ ۘ ۙ ۚ ۛ ۜ), silent rounded zero (۟ U+06DF), low meem (ۭ U+06ED),
+// ayah rosette (۝ U+06DD), honorifics (ﷺ ﷻ ﷽), and Urdu characters (zero missing/placeholder glyphs).
+val NotoNaskhArabicFamily = FontFamily(
+    Font(R.font.noto_naskh_arabic, FontWeight.Thin),
+    Font(R.font.noto_naskh_arabic, FontWeight.ExtraLight),
+    Font(R.font.noto_naskh_arabic, FontWeight.Light),
+    Font(R.font.noto_naskh_arabic, FontWeight.Normal),
+    Font(R.font.noto_naskh_arabic_medium, FontWeight.Medium),
+    Font(R.font.noto_naskh_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold),
+    Font(R.font.noto_naskh_arabic_bold, FontWeight.ExtraBold),
+    Font(R.font.noto_naskh_arabic_bold, FontWeight.Black)
 )
 
 // Amiri (Google Fonts v30, 400/700) retained as secondary calligraphic family.
@@ -55,8 +55,16 @@ val AmiriArabicFontFamily = FontFamily(
     Font(R.font.amiri_bold, FontWeight.Black)
 )
 
-// Primary authentic Uthmani script family for all Quranic Arabic verses and Islamic calligraphy.
-val QuranUthmaniFontFamily = ScheherazadeNewFontFamily
+// Scheherazade New retained as an optional static resource family.
+val ScheherazadeNewFontFamily = FontFamily(
+    Font(R.font.scheherazade_new, FontWeight.Normal),
+    Font(R.font.scheherazade_new_medium, FontWeight.Medium),
+    Font(R.font.scheherazade_new_semibold, FontWeight.SemiBold),
+    Font(R.font.scheherazade_new_bold, FontWeight.Bold)
+)
+
+// Primary neat & clean Arabic family for all Quranic verses, headings, Duas, Hadith, and Islamic content.
+val QuranUthmaniFontFamily = NotoNaskhArabicFamily
 
 // Primary app-wide alias used across Quran, Duas, Hadith, Tasbeeh, Asma, Prophets, Shifa, Huqooq, Seerah, Hajj, Ramadan, Academy
 val QuranNaskhFontFamily = QuranUthmaniFontFamily
@@ -66,13 +74,6 @@ val AmiriQuranFontFamily = FontFamily(
     Font(R.font.amiri_quran, FontWeight.Medium),
     Font(R.font.amiri_quran, FontWeight.SemiBold),
     Font(R.font.amiri_quran, FontWeight.Bold)
-)
-
-val NotoNaskhArabicFamily = FontFamily(
-    Font(R.font.noto_naskh_arabic, FontWeight.Normal),
-    Font(R.font.noto_naskh_arabic_medium, FontWeight.Medium),
-    Font(R.font.noto_naskh_arabic_semibold, FontWeight.SemiBold),
-    Font(R.font.noto_naskh_arabic_bold, FontWeight.Bold)
 )
 
 val ArabicLocaleList = LocaleList("ar")
@@ -257,18 +258,18 @@ fun toArabicIndicDigits(number: Int): String {
 fun formatAyahEndMarker(number: Int): String = "\u06DD${toArabicIndicDigits(number)}"
 
 /**
- * Builds an authentic Uthmani Quran Arabic TextStyle with:
- * - Scheherazade New (classic Mushaf Naskh with full Tashkeel & waqf OpenType shaping)
+ * Builds a neat, clean Arabic Quran TextStyle with:
+ * - Noto Naskh Arabic (smooth, balanced, crystal-clear Harakat & waqf positioning)
  * - localeList = LocaleList("ar") (Jetpack Compose equivalent of lang="ar")
  * - textDirection = TextDirection.Rtl (RTL shaping)
- * - letterSpacing = 0.sp (never breaks connected Arabic ligatures or shifts Harakat)
- * - lineHeight >= 2.2x fontSize (default 2.3x so zabar, zer, pesh, shadda, maddah & waqf never overlap)
+ * - letterSpacing = 0.sp (keeps cursive ligatures and Tashkeel cleanly aligned)
+ * - lineHeight >= 2.2x fontSize so zabar, zer, pesh, shadda, maddah & waqf never overlap
  */
 fun quranArabicTextStyle(
     base: TextStyle,
     fontSizeSp: Float,
-    lineHeightMultiplier: Float = 2.3f,
-    fontWeight: FontWeight = FontWeight.SemiBold,
+    lineHeightMultiplier: Float = 2.2f,
+    fontWeight: FontWeight = FontWeight.Medium,
     fontFamily: FontFamily = QuranUthmaniFontFamily
 ): TextStyle {
     val safeMultiplier = maxOf(lineHeightMultiplier, 2.2f)
@@ -293,8 +294,8 @@ fun QuranArabicText(
     text: String,
     fontSizeSp: Float,
     modifier: Modifier = Modifier,
-    lineHeightMultiplier: Float = 2.3f,
-    fontWeight: FontWeight = FontWeight.SemiBold,
+    lineHeightMultiplier: Float = 2.2f,
+    fontWeight: FontWeight = FontWeight.Medium,
     color: Color = NoorPureBlack,
     textAlign: TextAlign = TextAlign.Start,
     baseStyle: TextStyle = LocalTextStyle.current

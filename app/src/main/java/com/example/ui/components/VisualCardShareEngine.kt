@@ -171,11 +171,11 @@ object VisualCardShareEngine {
      */
     fun renderCardBitmap(context: Context, spec: ShareCardSpec): Bitmap {
         val uthmaniTypeface = runCatching {
-            ResourcesCompat.getFont(context, R.font.scheherazade_new_semibold)
+            ResourcesCompat.getFont(context, R.font.noto_naskh_arabic_medium)
         }.getOrNull() ?: runCatching {
-            ResourcesCompat.getFont(context, R.font.scheherazade_new)
+            ResourcesCompat.getFont(context, R.font.noto_naskh_arabic)
         }.getOrNull() ?: runCatching {
-            ResourcesCompat.getFont(context, R.font.amiri_bold)
+            ResourcesCompat.getFont(context, R.font.amiri)
         }.getOrNull() ?: Typeface.SERIF
 
         val naskhTypeface = runCatching {
@@ -297,8 +297,8 @@ object VisualCardShareEngine {
                 width = (contentWidth - arabicBoxPadH * 2).toInt(),
                 alignment = Layout.Alignment.ALIGN_CENTER,
                 forceRtl = true,
-                // Scheherazade New natural box is 2.04x em -> 1.18x gives ~2.4x em effective line height
-                lineSpacingMult = 1.18f
+                // Noto Naskh Arabic natural box is 1.70x em -> 1.32x gives ~2.24x em effective line height
+                lineSpacingMult = 1.32f
             )
         }
 

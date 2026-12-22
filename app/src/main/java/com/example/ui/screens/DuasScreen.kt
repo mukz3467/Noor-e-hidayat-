@@ -531,8 +531,8 @@ fun DuasScreen(
                     com.example.ui.theme.QuranArabicText(
                         text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
                         fontSizeSp = arabicFontSizePref,
-                        lineHeightMultiplier = 2.25f,
-                        fontWeight = FontWeight.SemiBold,
+                        lineHeightMultiplier = 2.2f,
+                        fontWeight = FontWeight.Medium,
                         color = Color.Black,
                         textAlign = TextAlign.Center,
                         baseStyle = MaterialTheme.typography.bodyLarge,
@@ -631,8 +631,8 @@ fun DailyFeaturedDuaCard(
             com.example.ui.theme.QuranArabicText(
                 text = dua.arabic,
                 fontSizeSp = arabicFontSize,
-                lineHeightMultiplier = 2.25f,
-                fontWeight = FontWeight.SemiBold,
+                lineHeightMultiplier = 2.2f,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Start,
                 baseStyle = MaterialTheme.typography.bodyLarge,
@@ -803,8 +803,8 @@ fun DuaCard(
             com.example.ui.theme.QuranArabicText(
                 text = dua.arabic,
                 fontSizeSp = arabicFontSize,
-                lineHeightMultiplier = 2.25f,
-                fontWeight = FontWeight.SemiBold,
+                lineHeightMultiplier = 2.2f,
+                fontWeight = FontWeight.Medium,
                 color = com.example.ui.theme.NoorTextOnLight,
                 textAlign = TextAlign.Start,
                 baseStyle = MaterialTheme.typography.bodyLarge,
@@ -1245,8 +1245,8 @@ fun DuaDetailBottomSheet(
                 com.example.ui.theme.QuranArabicText(
                     text = dua.arabic,
                     fontSizeSp = sheetArabicSize,
-                    lineHeightMultiplier = 2.25f,
-                    fontWeight = FontWeight.SemiBold,
+                    lineHeightMultiplier = 2.2f,
+                    fontWeight = FontWeight.Medium,
                     color = com.example.ui.theme.NoorTextOnLight,
                     textAlign = TextAlign.Start,
                     baseStyle = MaterialTheme.typography.bodyLarge,

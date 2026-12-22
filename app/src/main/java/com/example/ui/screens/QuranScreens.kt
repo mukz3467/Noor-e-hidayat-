@@ -1042,9 +1042,9 @@ fun QuranReaderScreen(
                                 Spacer(modifier = Modifier.height(10.dp))
                                 com.example.ui.theme.QuranArabicText(
                                     text = "${curAyah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(curAyah.ayahNumber)}",
-                                    fontSizeSp = 23f,
-                                    lineHeightMultiplier = 2.3f,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSizeSp = 22f,
+                                    lineHeightMultiplier = 2.2f,
+                                    fontWeight = FontWeight.Medium,
                                     color = NoorPureBlack,
                                     textAlign = TextAlign.Start,
                                     baseStyle = MaterialTheme.typography.titleLarge,
@@ -1159,8 +1159,8 @@ fun QuranReaderScreen(
                                             com.example.ui.theme.QuranArabicText(
                                                 text = fallbackDisplay,
                                                 fontSizeSp = 18f,
-                                                lineHeightMultiplier = 2.3f,
-                                                fontWeight = FontWeight.SemiBold,
+                                                lineHeightMultiplier = 2.2f,
+                                                fontWeight = FontWeight.Medium,
                                                 color = NoorPureBlack,
                                                 textAlign = TextAlign.Start,
                                                 baseStyle = MaterialTheme.typography.bodyLarge,
@@ -1467,9 +1467,9 @@ fun QuranReaderScreen(
                                         Spacer(modifier = Modifier.height(8.dp))
                                         com.example.ui.theme.QuranArabicText(
                                             text = "${curAyah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(curAyah.ayahNumber)}",
-                                            fontSizeSp = 22f,
-                                            lineHeightMultiplier = 2.3f,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontSizeSp = 21f,
+                                            lineHeightMultiplier = 2.2f,
+                                            fontWeight = FontWeight.Medium,
                                             color = NoorPureBlack,
                                             textAlign = TextAlign.Start,
                                             baseStyle = MaterialTheme.typography.titleLarge,
@@ -1887,8 +1887,8 @@ fun QuranReaderScreen(
                             com.example.ui.theme.QuranArabicText(
                                 text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
                                 fontSizeSp = arabicFontSize,
-                                lineHeightMultiplier = 2.3f,
-                                fontWeight = FontWeight.SemiBold,
+                                lineHeightMultiplier = 2.2f,
+                                fontWeight = FontWeight.Medium,
                                 color = NoorPureBlack,
                                 textAlign = TextAlign.Center,
                                 baseStyle = MaterialTheme.typography.bodyLarge,
@@ -2128,18 +2128,18 @@ fun AyahCard(
                     .background(NoorWarmPearl)
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                // Arabic Text (Verified Uthmani Script in SIL Scheherazade New, dir="rtl", lang="ar", lineHeight=2.3, letterSpacing=0)
+                // Arabic Text (Clean Noto Naskh Arabic, Uthmani symbols, dir="rtl", lang="ar", lineHeight=2.2, letterSpacing=0)
                 com.example.ui.theme.QuranArabicText(
                     text = "${ayah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(ayah.ayahNumber)}",
-                    fontSizeSp = fontSize,
-                    lineHeightMultiplier = 2.3f,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSizeSp = (fontSize * 0.92f).coerceIn(17f, 34f),
+                    lineHeightMultiplier = 2.2f,
+                    fontWeight = FontWeight.Medium,
                     color = NoorPureBlack,
                     textAlign = TextAlign.Start,
                     baseStyle = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 4.dp)
+                        .padding(vertical = 6.dp)
                 )
 
                 // Exact Champagne Gold ornamental Islamic divider matching reference Quran card
