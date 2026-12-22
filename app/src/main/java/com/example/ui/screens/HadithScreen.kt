@@ -1232,18 +1232,15 @@ fun HadithCard(
                 val resolvedArabicSize = appSettings.arabicFontSize.coerceIn(18f, 36f)
                 val resolvedTransSize = appSettings.translationFontSize.coerceIn(12f, 22f)
 
-                // Original Arabic Hadith Text matching exact Quran Surah Reader calligraphy
-                Text(
+                // Original Arabic Hadith Text matching Uthmani Quran calligraphy (dir="rtl", lang="ar")
+                com.example.ui.theme.QuranArabicText(
                     text = hadith.textArabic,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = QuranNaskhFontFamily,
-                        fontSize = resolvedArabicSize.sp,
-                        lineHeight = (resolvedArabicSize * 1.9f).sp,
-                        fontWeight = FontWeight.Normal,
-                        textDirection = TextDirection.Rtl
-                    ),
+                    fontSizeSp = resolvedArabicSize,
+                    lineHeightMultiplier = 2.25f,
+                    fontWeight = FontWeight.SemiBold,
                     color = com.example.ui.theme.NoorTextOnLight,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Start,
+                    baseStyle = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.fillMaxWidth()
                 )
 

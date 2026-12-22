@@ -442,15 +442,14 @@ fun BookScriptureBlock(
             }
 
             if (arabicText.isNotBlank()) {
-                Text(
+                com.example.ui.theme.QuranArabicText(
                     text = arabicText,
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontFamily = QuranNaskhFontFamily,
-                        fontSize = (22f * textScale).sp,
-                        lineHeight = (38f * textScale).sp
-                    ),
+                    fontSizeSp = 22f * textScale,
+                    lineHeightMultiplier = 2.25f,
+                    fontWeight = FontWeight.SemiBold,
                     color = NoorTextOnLight,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Start,
+                    baseStyle = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.fillMaxWidth()
                 )
                 NoorGoldOrnamentalDivider(modifier = Modifier.padding(vertical = 4.dp))

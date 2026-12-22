@@ -337,15 +337,14 @@ fun SurahListItem(
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            // Arabic Calligraphy Name (Uthmani Naskh Script)
-            Text(
+            // Arabic Calligraphy Name (Uthmani Script — Scheherazade New, RTL + lang=ar)
+            com.example.ui.theme.QuranArabicText(
                 text = surah.nameArabic,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = QuranNaskhFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 23.sp
-                ),
-                color = NoorPureBlack
+                fontSizeSp = 23f,
+                lineHeightMultiplier = 2.2f,
+                fontWeight = FontWeight.Bold,
+                color = NoorPureBlack,
+                baseStyle = MaterialTheme.typography.titleLarge
             )
         }
     }
@@ -432,14 +431,13 @@ fun ParaListItem(
                 )
             }
             Spacer(modifier = Modifier.width(10.dp))
-            Text(
+            com.example.ui.theme.QuranArabicText(
                 text = para.nameArabic,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = QuranNaskhFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 21.sp
-                ),
-                color = NoorPureBlack
+                fontSizeSp = 21f,
+                lineHeightMultiplier = 2.2f,
+                fontWeight = FontWeight.Bold,
+                color = NoorPureBlack,
+                baseStyle = MaterialTheme.typography.titleLarge
             )
         }
     }
@@ -819,14 +817,14 @@ fun QuranReaderScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text(
+                            com.example.ui.theme.QuranArabicText(
                                 text = surah.nameArabic,
-                                style = MaterialTheme.typography.headlineLarge.copy(
-                                    fontFamily = QuranNaskhFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 36.sp
-                                ),
-                                color = NoorPureBlack
+                                fontSizeSp = 36f,
+                                lineHeightMultiplier = 2.2f,
+                                fontWeight = FontWeight.Bold,
+                                color = NoorPureBlack,
+                                textAlign = TextAlign.Center,
+                                baseStyle = MaterialTheme.typography.headlineLarge
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
@@ -851,14 +849,14 @@ fun QuranReaderScreen(
                             )
                             if (surah.number != 9 && surah.number != 1) {
                                 Spacer(modifier = Modifier.height(14.dp))
-                                Text(
+                                com.example.ui.theme.QuranArabicText(
                                     text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontFamily = QuranNaskhFontFamily,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 26.sp
-                                    ),
-                                    color = NoorPureBlack
+                                    fontSizeSp = 26f,
+                                    lineHeightMultiplier = 2.3f,
+                                    fontWeight = FontWeight.Bold,
+                                    color = NoorPureBlack,
+                                    textAlign = TextAlign.Center,
+                                    baseStyle = MaterialTheme.typography.titleLarge
                                 )
                             }
                         }
@@ -1042,16 +1040,14 @@ fun QuranReaderScreen(
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(10.dp))
-                                Text(
-                                    text = "${curAyah.textArabic} ${com.example.ui.theme.toArabicIndicDigits(curAyah.ayahNumber)}",
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontFamily = QuranNaskhFontFamily,
-                                        fontSize = 23.sp,
-                                        lineHeight = 44.sp,
-                                        textDirection = TextDirection.Rtl
-                                    ),
+                                com.example.ui.theme.QuranArabicText(
+                                    text = "${curAyah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(curAyah.ayahNumber)}",
+                                    fontSizeSp = 23f,
+                                    lineHeightMultiplier = 2.3f,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = NoorPureBlack,
-                                    textAlign = TextAlign.End,
+                                    textAlign = TextAlign.Start,
+                                    baseStyle = MaterialTheme.typography.titleLarge,
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             }
@@ -1159,25 +1155,33 @@ fun QuranReaderScreen(
                                             fallback != null && fallback.translationText.isNotBlank() -> fallback.translationText
                                             else -> LocalizedContentResolver.unavailableTranslationNotice(language)
                                         }
-                                        Text(
-                                            text = fallbackDisplay,
-                                            style = when (language) {
-                                                AppLanguage.ARABIC -> MaterialTheme.typography.bodyLarge.copy(
-                                                    fontFamily = QuranNaskhFontFamily,
-                                                    lineHeight = 36.sp,
-                                                    textDirection = TextDirection.Rtl
-                                                )
-                                                AppLanguage.URDU -> com.example.ui.theme.urduTextStyle(
-                                                    base = MaterialTheme.typography.bodyLarge,
-                                                    fontSizeSp = 15f,
-                                                    lineHeightMultiplier = 1.95f,
-                                                    forceRtl = true
-                                                )
-                                                else -> MaterialTheme.typography.bodyLarge
-                                            },
-                                            color = NoorPureBlack,
-                                            modifier = Modifier.fillMaxWidth()
-                                        )
+                                        if (language == AppLanguage.ARABIC) {
+                                            com.example.ui.theme.QuranArabicText(
+                                                text = fallbackDisplay,
+                                                fontSizeSp = 18f,
+                                                lineHeightMultiplier = 2.3f,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = NoorPureBlack,
+                                                textAlign = TextAlign.Start,
+                                                baseStyle = MaterialTheme.typography.bodyLarge,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        } else {
+                                            Text(
+                                                text = fallbackDisplay,
+                                                style = when (language) {
+                                                    AppLanguage.URDU -> com.example.ui.theme.urduTextStyle(
+                                                        base = MaterialTheme.typography.bodyLarge,
+                                                        fontSizeSp = 15f,
+                                                        lineHeightMultiplier = 1.95f,
+                                                        forceRtl = true
+                                                    )
+                                                    else -> MaterialTheme.typography.bodyLarge
+                                                },
+                                                color = NoorPureBlack,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1461,16 +1465,14 @@ fun QuranReaderScreen(
                                             )
                                         }
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            text = "${curAyah.textArabic} ${com.example.ui.theme.toArabicIndicDigits(curAyah.ayahNumber)}",
-                                            style = MaterialTheme.typography.titleLarge.copy(
-                                                fontFamily = QuranNaskhFontFamily,
-                                                fontSize = 22.sp,
-                                                lineHeight = 42.sp,
-                                                textDirection = TextDirection.Rtl
-                                            ),
+                                        com.example.ui.theme.QuranArabicText(
+                                            text = "${curAyah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(curAyah.ayahNumber)}",
+                                            fontSizeSp = 22f,
+                                            lineHeightMultiplier = 2.3f,
+                                            fontWeight = FontWeight.SemiBold,
                                             color = NoorPureBlack,
                                             textAlign = TextAlign.Start,
+                                            baseStyle = MaterialTheme.typography.titleLarge,
                                             modifier = Modifier.fillMaxWidth()
                                         )
                                     }
@@ -1882,14 +1884,14 @@ fun QuranReaderScreen(
                             border = BorderStroke(1.dp, NoorChampagneGold),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
+                            com.example.ui.theme.QuranArabicText(
                                 text = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-                                fontFamily = QuranNaskhFontFamily,
-                                fontSize = arabicFontSize.sp,
-                                lineHeight = (arabicFontSize * 1.95f).sp,
+                                fontSizeSp = arabicFontSize,
+                                lineHeightMultiplier = 2.3f,
+                                fontWeight = FontWeight.SemiBold,
                                 color = NoorPureBlack,
                                 textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl),
+                                baseStyle = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 12.dp, horizontal = 8.dp)
@@ -2061,7 +2063,7 @@ fun AyahCard(
                                             artworkRes = visualTheme.drawableRes,
                                             badgeText = "${AppLocalization.get("surah", language)} ${ayah.surahNumber}:${ayah.ayahNumber}",
                                             title = themeLabel,
-                                            arabicText = "${ayah.textArabic} ${com.example.ui.theme.toArabicIndicDigits(ayah.ayahNumber)}",
+                                            arabicText = "${ayah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(ayah.ayahNumber)}",
                                             sections = cardSections,
                                             referenceText = "${AppLocalization.get("surah", language)} ${ayah.surahNumber} • ${AppLocalization.get("ayah", language)} ${ayah.ayahNumber}",
                                             footerAppName = AppLocalization.get("app_name", language),
@@ -2126,18 +2128,15 @@ fun AyahCard(
                     .background(NoorWarmPearl)
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                // Arabic Text (Verified Rasm-e-Uthmani Script in Amiri Quran Calligraphy on Warm Pearl)
-                Text(
-                    text = "${ayah.textArabic} ${com.example.ui.theme.toArabicIndicDigits(ayah.ayahNumber)}",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = QuranNaskhFontFamily,
-                        fontSize = fontSize.sp,
-                        lineHeight = (fontSize * 1.95f).sp,
-                        textDirection = TextDirection.Rtl,
-                        fontWeight = FontWeight.Normal
-                    ),
+                // Arabic Text (Verified Uthmani Script in SIL Scheherazade New, dir="rtl", lang="ar", lineHeight=2.3, letterSpacing=0)
+                com.example.ui.theme.QuranArabicText(
+                    text = "${ayah.textArabic}\u00A0${com.example.ui.theme.formatAyahEndMarker(ayah.ayahNumber)}",
+                    fontSizeSp = fontSize,
+                    lineHeightMultiplier = 2.3f,
+                    fontWeight = FontWeight.SemiBold,
                     color = NoorPureBlack,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Start,
+                    baseStyle = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)

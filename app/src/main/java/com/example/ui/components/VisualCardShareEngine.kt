@@ -171,12 +171,16 @@ object VisualCardShareEngine {
      */
     fun renderCardBitmap(context: Context, spec: ShareCardSpec): Bitmap {
         val uthmaniTypeface = runCatching {
-            ResourcesCompat.getFont(context, R.font.uthmanic_hafs)
+            ResourcesCompat.getFont(context, R.font.scheherazade_new_semibold)
         }.getOrNull() ?: runCatching {
-            ResourcesCompat.getFont(context, R.font.amiri_quran)
+            ResourcesCompat.getFont(context, R.font.scheherazade_new)
+        }.getOrNull() ?: runCatching {
+            ResourcesCompat.getFont(context, R.font.amiri_bold)
         }.getOrNull() ?: Typeface.SERIF
 
         val naskhTypeface = runCatching {
+            ResourcesCompat.getFont(context, R.font.noto_naskh_arabic_bold)
+        }.getOrNull() ?: runCatching {
             ResourcesCompat.getFont(context, R.font.noto_naskh_arabic)
         }.getOrNull() ?: Typeface.DEFAULT
 
@@ -237,6 +241,8 @@ object VisualCardShareEngine {
             color = Color.BLACK
             textSize = arabicFontSize
             typeface = uthmaniTypeface
+            letterSpacing = 0f
+            textLocale = java.util.Locale.forLanguageTag("ar")
         }
         val sectionLabelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.BLACK
@@ -291,7 +297,8 @@ object VisualCardShareEngine {
                 width = (contentWidth - arabicBoxPadH * 2).toInt(),
                 alignment = Layout.Alignment.ALIGN_CENTER,
                 forceRtl = true,
-                lineSpacingMult = 1.48f
+                // Scheherazade New natural box is 2.04x em -> 1.18x gives ~2.4x em effective line height
+                lineSpacingMult = 1.18f
             )
         }
 

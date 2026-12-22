@@ -528,17 +528,14 @@ fun DuasScreen(
             },
             text = {
                 Column {
-                    Text(
+                    com.example.ui.theme.QuranArabicText(
                         text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontFamily = QuranNaskhFontFamily,
-                            fontSize = arabicFontSizePref.sp,
-                            lineHeight = (arabicFontSizePref * 1.9f).sp,
-                            fontWeight = FontWeight.Normal,
-                            textDirection = TextDirection.Rtl
-                        ),
-                        textAlign = TextAlign.Center,
+                        fontSizeSp = arabicFontSizePref,
+                        lineHeightMultiplier = 2.25f,
+                        fontWeight = FontWeight.SemiBold,
                         color = Color.Black,
+                        textAlign = TextAlign.Center,
+                        baseStyle = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 12.dp)
@@ -631,17 +628,14 @@ fun DailyFeaturedDuaCard(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
+            com.example.ui.theme.QuranArabicText(
                 text = dua.arabic,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = QuranNaskhFontFamily,
-                    fontSize = arabicFontSize.sp,
-                    lineHeight = (arabicFontSize * 1.9f).sp,
-                    fontWeight = FontWeight.Normal,
-                    textDirection = TextDirection.Rtl
-                ),
+                fontSizeSp = arabicFontSize,
+                lineHeightMultiplier = 2.25f,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.End,
+                textAlign = TextAlign.Start,
+                baseStyle = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -806,17 +800,14 @@ fun DuaCard(
             val appSettings = com.example.ui.theme.LocalAppSettings.current
             val resolvedTransSize = appSettings.translationFontSize.coerceIn(12f, 22f)
 
-            Text(
+            com.example.ui.theme.QuranArabicText(
                 text = dua.arabic,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontFamily = QuranNaskhFontFamily,
-                    fontSize = arabicFontSize.sp,
-                    lineHeight = (arabicFontSize * 1.9f).sp,
-                    fontWeight = FontWeight.Normal,
-                    textDirection = TextDirection.Rtl
-                ),
-                textAlign = TextAlign.End,
+                fontSizeSp = arabicFontSize,
+                lineHeightMultiplier = 2.25f,
+                fontWeight = FontWeight.SemiBold,
                 color = com.example.ui.theme.NoorTextOnLight,
+                textAlign = TextAlign.Start,
+                baseStyle = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -1251,17 +1242,14 @@ fun DuaDetailBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 val sheetArabicSize = (arabicFontSize + 2f)
-                Text(
+                com.example.ui.theme.QuranArabicText(
                     text = dua.arabic,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = QuranNaskhFontFamily,
-                        fontSize = sheetArabicSize.sp,
-                        lineHeight = (sheetArabicSize * 1.9f).sp,
-                        fontWeight = FontWeight.Normal,
-                        textDirection = TextDirection.Rtl
-                    ),
-                    textAlign = TextAlign.End,
+                    fontSizeSp = sheetArabicSize,
+                    lineHeightMultiplier = 2.25f,
+                    fontWeight = FontWeight.SemiBold,
                     color = com.example.ui.theme.NoorTextOnLight,
+                    textAlign = TextAlign.Start,
+                    baseStyle = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.fillMaxWidth()
                 )
 

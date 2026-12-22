@@ -731,7 +731,7 @@ object QuranData {
                                 s
                             } else {
                                 arText
-                            }
+                            }.replace(Regex(" ([\\u06D6-\\u06DC])"), "\u00A0$1")
 
                             val urText = urAyahs.optJSONObject(i)?.optString("text")?.replace("\uFEFF", "")
                                 ?: "سورۃ ${surahMeta.nameUrdu} کی آیت نمبر $ayahNum"
