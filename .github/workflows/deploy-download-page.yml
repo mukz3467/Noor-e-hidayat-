@@ -15,29 +15,71 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "github-pages"
-  cancel-in-progress: true
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    name: Deploy download website to GitHub Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Verify download website files
+        run: |
+          set -euo pipefail
+          if [ ! -s "public/index.html" ]; then
+            echo "::error::public/index.html is missing or empty."
+            exit 1
+          fi
+          ls -lh public/
 
-      - name: Upload website
+      - name: Configure GitHub Pages
+        id: configure_pages
+        uses: actions/configure-pages@v5
+
+      - name: Manual GitHub Pages enablement instructions
+        if: failure() && steps.configure_pages.outcome == 'failure'
+        run: |
+          echo "::error::GitHub Pages is not yet enabled for this repository (or Actions does not have access). This workflow intentionally does NOT call unauthorized APIs to create the Pages site."
+          {
+            echo "### GitHub Pages Deployment Needs One-Time Manual Setup"
+            echo ""
+            echo "GitHub Pages has not been enabled yet on this repository, so \`actions/configure-pages@v5\` could not locate an existing Pages site."
+            echo ""
+            echo "**Required one-time steps:**"
+            echo "1. Open this repository on GitHub → **Settings** → **Pages**."
+            echo "2. Under **Build and deployment** → **Source**, select **GitHub Actions**."
+            echo "3. Ensure repository visibility allows GitHub Pages (public repositories on the free plan, or GitHub Pro/Team/Enterprise for private repositories)."
+            echo "4. Re-run **Deploy Noor-e-Hidayat Download Page** from the **Actions** tab."
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: "./public"
 
-      - name: Deploy website
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Write confirmed deployment summary
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGE_URL}" ]; then
+            echo "::error::GitHub Pages deployment did not return a page_url."
+            exit 1
+          fi
+          {
+            echo "### GitHub Pages Deployment Succeeded"
+            echo ""
+            echo "Live download page URL: ${PAGE_URL}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          echo "Confirmed live deployment URL: ${PAGE_URL}"
