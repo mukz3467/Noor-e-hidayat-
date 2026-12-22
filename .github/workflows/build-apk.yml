@@ -1,4 +1,4 @@
-name: Build Signed Release APK and AAB
+name: Build Downloadable Noor-e-Hidayat APK
 
 on:
   workflow_dispatch:
@@ -7,25 +7,19 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: build-release-apk
+  group: downloadable-debug-apk
   cancel-in-progress: false
 
-env:
-  EXPECTED_APPLICATION_ID: com.aistudio.noorehidayat.dyfcff
-  EXPECTED_KEY_ALIAS: upload
-  BUILD_TOOLS_VERSION: "36.0.0"
-
 jobs:
-  build-release-apk:
-    name: Test, Build, Verify and Publish Signed Release APK & AAB
+  build-downloadable-apk:
+    name: Test and Build Installable APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
     steps:
-      - name: Checkout repository
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -41,318 +35,58 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-36" "platforms;android-36.1" "build-tools;${BUILD_TOOLS_VERSION}" "platform-tools"
+        run: sdkmanager "platforms;android-36" "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
 
-      - name: Set up Gradle 9.3.1
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
-      - name: Verify app Gradle identity and signing config
-        id: gradle_meta
-        run: |
-          set -euo pipefail
-          GRADLE_FILE="app/build.gradle.kts"
-          if [ ! -f "${GRADLE_FILE}" ]; then
-            echo "::error::Missing ${GRADLE_FILE}."
-            exit 1
-          fi
-
-          APP_ID=$(grep -E 'applicationId\s*=' "${GRADLE_FILE}" | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-          VERSION_CODE=$(grep -E '^\s*versionCode\s*=' "${GRADLE_FILE}" | head -n 1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')
-          VERSION_NAME=$(grep -E '^\s*versionName\s*=' "${GRADLE_FILE}" | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-          KEY_ALIAS=$(grep -E 'keyAlias\s*=\s*"upload"' "${GRADLE_FILE}" | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/' || true)
-
-          if [ "${APP_ID}" != "${EXPECTED_APPLICATION_ID}" ]; then
-            echo "::error::Unexpected applicationId '${APP_ID}'. Expected '${EXPECTED_APPLICATION_ID}'."
-            exit 1
-          fi
-          if [ -z "${VERSION_CODE}" ] || [ -z "${VERSION_NAME}" ]; then
-            echo "::error::Could not read versionCode/versionName from ${GRADLE_FILE}."
-            exit 1
-          fi
-          if [ "${KEY_ALIAS}" != "${EXPECTED_KEY_ALIAS}" ]; then
-            echo "::error::Expected release signing keyAlias '${EXPECTED_KEY_ALIAS}' not found in ${GRADLE_FILE}."
-            exit 1
-          fi
-
-          echo "application_id=${APP_ID}" >> "${GITHUB_OUTPUT}"
-          echo "version_code=${VERSION_CODE}" >> "${GITHUB_OUTPUT}"
-          echo "version_name=${VERSION_NAME}" >> "${GITHUB_OUTPUT}"
-          echo "Verified Gradle config: applicationId=${APP_ID}, versionCode=${VERSION_CODE}, versionName=${VERSION_NAME}, keyAlias=${KEY_ALIAS}"
-
-      - name: Validate required release signing secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          MISSING=()
-          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
-            MISSING+=("ANDROID_KEYSTORE_BASE64")
-          fi
-          if [ -z "${ANDROID_STORE_PASSWORD}" ]; then
-            MISSING+=("ANDROID_STORE_PASSWORD")
-          fi
-          if [ -z "${ANDROID_KEY_PASSWORD}" ]; then
-            MISSING+=("ANDROID_KEY_PASSWORD")
-          fi
-
-          if [ "${#MISSING[@]}" -gt 0 ]; then
-            echo "::error::Missing required GitHub Actions release signing secret(s): ${MISSING[*]}. Release build stopped. No replacement keystore was generated and no unsigned APK was produced."
-            {
-              echo "### Signed Release Build Blocked — Missing Repository Secrets"
-              echo ""
-              echo "Missing secret(s): \`${MISSING[*]}\`"
-              echo ""
-              echo "To configure your existing upload keystore manually (never commit keystores or passwords):"
-              echo "1. Open this repository on GitHub → **Settings** → **Secrets and variables** → **Actions**."
-              echo "2. Click **New repository secret** and add all three secrets:"
-              echo "   - \`ANDROID_KEYSTORE_BASE64\`: Base64 encoding of your existing upload keystore (\`my-upload-key.jks\`) containing alias \`${EXPECTED_KEY_ALIAS}\` (e.g. \`base64 -w 0 my-upload-key.jks\`)."
-              echo "   - \`ANDROID_STORE_PASSWORD\`: Password for that upload keystore."
-              echo "   - \`ANDROID_KEY_PASSWORD\`: Password for key alias \`${EXPECTED_KEY_ALIAS}\`."
-              echo "3. Re-run this workflow after saving the secrets."
-              echo ""
-              echo "> No replacement keystore was generated, and no unsigned APK/AAB was labeled or published as a release."
-            } >> "${GITHUB_STEP_SUMMARY}"
-            exit 1
-          fi
-          echo "All three required release signing secrets are present (values hidden)."
-
-      - name: Decode and validate existing upload keystore
-        id: verify_keystore
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-          KEYSTORE_PATH="${RUNNER_TEMP}/my-upload-key.jks"
-          rm -f "${KEYSTORE_PATH}"
-
-          if ! printf '%s' "${ANDROID_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 --decode > "${KEYSTORE_PATH}"; then
-            echo "::error::Failed to base64-decode ANDROID_KEYSTORE_BASE64. Re-encode your existing upload keystore cleanly (e.g. base64 -w 0 my-upload-key.jks) and update the secret."
-            rm -f "${KEYSTORE_PATH}"
-            exit 1
-          fi
-          chmod 600 "${KEYSTORE_PATH}"
-
-          if [ ! -s "${KEYSTORE_PATH}" ]; then
-            echo "::error::Decoded upload keystore is empty. Verify ANDROID_KEYSTORE_BASE64."
-            rm -f "${KEYSTORE_PATH}"
-            exit 1
-          fi
-
-          if ! KEYTOOL_OUT=$(LC_ALL=C keytool -list -v -keystore "${KEYSTORE_PATH}" -storepass:env STORE_PASSWORD -alias "${EXPECTED_KEY_ALIAS}" 2>&1); then
-            echo "::error::Upload keystore could not be read or alias '${EXPECTED_KEY_ALIAS}' was not found. Verify ANDROID_KEYSTORE_BASE64 and ANDROID_STORE_PASSWORD (and confirm key alias is '${EXPECTED_KEY_ALIAS}')."
-            exit 1
-          fi
-
-          if ! printf '%s\n' "${KEYTOOL_OUT}" | grep -q "Entry type: PrivateKeyEntry"; then
-            echo "::error::Alias '${EXPECTED_KEY_ALIAS}' exists but is not a PrivateKeyEntry suitable for signing."
-            exit 1
-          fi
-
-          KEYSTORE_SHA256=$(printf '%s\n' "${KEYTOOL_OUT}" | awk -F'SHA256:[[:space:]]*' '/SHA256:/{print $2; exit}' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
-          if [ -z "${KEYSTORE_SHA256}" ]; then
-            echo "::error::Could not extract SHA-256 certificate fingerprint from upload keystore alias '${EXPECTED_KEY_ALIAS}'."
-            exit 1
-          fi
-
-          echo "keystore_sha256=${KEYSTORE_SHA256}" >> "${GITHUB_OUTPUT}"
-          echo "KEYSTORE_PATH=${KEYSTORE_PATH}" >> "${GITHUB_ENV}"
-          echo "Upload keystore validated successfully (alias '${EXPECTED_KEY_ALIAS}' is a PrivateKeyEntry)."
-          echo "Signing certificate SHA-256 (public fingerprint): ${KEYSTORE_SHA256}"
-          printf '%s\n' "${KEYTOOL_OUT}" | grep -E '^(Alias name:|Entry type:|Owner:|Valid from:)' || true
-
-      - name: Run Gradle unit tests
+      - name: Run unit tests
         run: gradle --no-daemon :app:testDebugUnitTest
 
-      - name: Upload unit test report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-report
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
-          retention-days: 7
+      - name: Build installable debug APK
+        run: gradle --no-daemon :app:assembleDebug
 
-      - name: Build signed Release APK and AAB
-        env:
-          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Verify APK exists and inspect package metadata
+        id: verify
         run: |
           set -euo pipefail
-          gradle --no-daemon :app:assembleRelease :app:bundleRelease
-
-      - name: Verify APK/AAB signatures, package metadata, and checksums
-        id: verify_artifacts
-        env:
-          EXPECTED_VERSION_CODE: ${{ steps.gradle_meta.outputs.version_code }}
-          EXPECTED_VERSION_NAME: ${{ steps.gradle_meta.outputs.version_name }}
-          EXPECTED_CERT_SHA256: ${{ steps.verify_keystore.outputs.keystore_sha256 }}
-        run: |
-          set -euo pipefail
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "${SDK_ROOT}" ]; then
-            echo "::error::Android SDK root environment variable is not set."
-            exit 1
+          APK=$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$APK" && test -f "$APK"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -path '*/aapt' -type f | sort -V | tail -n 1)
+          if [ -n "$AAPT" ]; then
+            "$AAPT" dump badging "$APK" | grep -E "^package:"
           fi
-
-          BUILD_TOOLS_DIR="${SDK_ROOT}/build-tools/${BUILD_TOOLS_VERSION}"
-          if [ ! -d "${BUILD_TOOLS_DIR}" ]; then
-            BUILD_TOOLS_DIR=$(find "${SDK_ROOT}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
-          fi
-          APKSIGNER="${BUILD_TOOLS_DIR}/apksigner"
-          AAPT2="${BUILD_TOOLS_DIR}/aapt2"
-          if [ ! -x "${APKSIGNER}" ] || [ ! -x "${AAPT2}" ]; then
-            echo "::error::apksigner or aapt2 not found under ${BUILD_TOOLS_DIR}."
-            exit 1
-          fi
-
-          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" ! -name "*-unsigned.apk" | sort | head -n 1)
-          AAB_PATH=$(find app/build/outputs/bundle/release -name "*.aab" | sort | head -n 1)
-          if [ -z "${APK_PATH}" ] || [ ! -f "${APK_PATH}" ]; then
-            echo "::error::Signed release APK was not produced."
-            exit 1
-          fi
-          if [ -z "${AAB_PATH}" ] || [ ! -f "${AAB_PATH}" ]; then
-            echo "::error::Signed release AAB was not produced."
-            exit 1
-          fi
-
-          echo "=== Verifying APK signature with apksigner ==="
-          APKSIGNER_OUT=$(LC_ALL=C "${APKSIGNER}" verify --verbose --print-certs "${APK_PATH}" 2>&1)
-          printf '%s\n' "${APKSIGNER_OUT}"
-
-          APK_CERT_SHA256=$(printf '%s\n' "${APKSIGNER_OUT}" | awk -F'SHA-256 digest:[[:space:]]*' '/SHA-256 digest:/{print $2; exit}' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
-          if [ -z "${APK_CERT_SHA256}" ]; then
-            echo "::error::Could not extract APK signer SHA-256 digest from apksigner output."
-            exit 1
-          fi
-          if [ "${APK_CERT_SHA256}" != "${EXPECTED_CERT_SHA256}" ]; then
-            echo "::error::APK signing certificate SHA-256 (${APK_CERT_SHA256}) does not match upload keystore SHA-256 (${EXPECTED_CERT_SHA256})."
-            exit 1
-          fi
-
-          echo "=== Verifying APK package ID, versionCode, and versionName ==="
-          BADGING_LINE=$("${AAPT2}" dump badging "${APK_PATH}" | grep -E '^package:' | head -n 1)
-          echo "${BADGING_LINE}"
-          APK_PKG=$(printf '%s\n' "${BADGING_LINE}" | sed -nE "s/.*name='([^']+)'.*/\1/p")
-          APK_VER_CODE=$(printf '%s\n' "${BADGING_LINE}" | sed -nE "s/.*versionCode='([^']+)'.*/\1/p")
-          APK_VER_NAME=$(printf '%s\n' "${BADGING_LINE}" | sed -nE "s/.*versionName='([^']+)'.*/\1/p")
-
-          if [ "${APK_PKG}" != "${EXPECTED_APPLICATION_ID}" ]; then
-            echo "::error::APK package ID '${APK_PKG}' does not match expected '${EXPECTED_APPLICATION_ID}'."
-            exit 1
-          fi
-          if [ "${APK_VER_CODE}" != "${EXPECTED_VERSION_CODE}" ]; then
-            echo "::error::APK versionCode '${APK_VER_CODE}' does not match expected '${EXPECTED_VERSION_CODE}'."
-            exit 1
-          fi
-          if [ "${APK_VER_NAME}" != "${EXPECTED_VERSION_NAME}" ]; then
-            echo "::error::APK versionName '${APK_VER_NAME}' does not match expected '${EXPECTED_VERSION_NAME}'."
-            exit 1
-          fi
-
-          echo "=== Verifying AAB signature and certificate ==="
-          JARSIGNER_OUT=$(LC_ALL=C jarsigner -verify "${AAB_PATH}" 2>&1)
-          printf '%s\n' "${JARSIGNER_OUT}"
-          if ! printf '%s\n' "${JARSIGNER_OUT}" | grep -q "jar verified\."; then
-            echo "::error::AAB signature verification failed (jarsigner did not report 'jar verified.')."
-            exit 1
-          fi
-          AAB_CERT_OUT=$(LC_ALL=C keytool -printcert -jarfile "${AAB_PATH}" 2>&1)
-          AAB_CERT_SHA256=$(printf '%s\n' "${AAB_CERT_OUT}" | awk -F'SHA256:[[:space:]]*' '/SHA256:/{print $2; exit}' | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')
-          if [ -z "${AAB_CERT_SHA256}" ]; then
-            echo "::error::Could not extract AAB signer SHA-256 certificate fingerprint."
-            exit 1
-          fi
-          if [ "${AAB_CERT_SHA256}" != "${EXPECTED_CERT_SHA256}" ]; then
-            echo "::error::AAB signing certificate SHA-256 (${AAB_CERT_SHA256}) does not match upload keystore SHA-256 (${EXPECTED_CERT_SHA256})."
-            exit 1
-          fi
-
-          echo "=== Preparing release artifacts and SHA-256 checksums ==="
-          rm -rf dist
           mkdir -p dist
-          cp "${APK_PATH}" dist/Noor-e-Hidayat.apk
-          cp "${AAB_PATH}" dist/Noor-e-Hidayat.aab
-          (
-            cd dist
-            sha256sum Noor-e-Hidayat.apk Noor-e-Hidayat.aab > SHA256SUMS.txt
-            sha256sum -c SHA256SUMS.txt
-          )
-
-          APK_SHA256=$(awk '/Noor-e-Hidayat\.apk$/{print $1}' dist/SHA256SUMS.txt)
-          AAB_SHA256=$(awk '/Noor-e-Hidayat\.aab$/{print $1}' dist/SHA256SUMS.txt)
-          echo "apk_sha256=${APK_SHA256}" >> "${GITHUB_OUTPUT}"
-          echo "aab_sha256=${AAB_SHA256}" >> "${GITHUB_OUTPUT}"
-          ls -lh dist/
-          cat dist/SHA256SUMS.txt
-
+          cp "$APK" dist/Noor-e-Hidayat.apk
+          cd dist
+          sha256sum Noor-e-Hidayat.apk > SHA256SUMS.txt
+          echo "APK built: $(du -h Noor-e-Hidayat.apk | cut -f1)"
+          cat SHA256SUMS.txt
           {
-            echo "### Signed Release Build & Verification Passed"
+            echo "## Downloadable APK build successful"
             echo ""
-            echo "| Field | Value |"
-            echo "|---|---|"
-            echo "| Package ID | \`${APK_PKG}\` |"
-            echo "| Version Name | \`${APK_VER_NAME}\` |"
-            echo "| Version Code | \`${APK_VER_CODE}\` |"
-            echo "| Key Alias | \`${EXPECTED_KEY_ALIAS}\` |"
-            echo "| Signing Cert SHA-256 | \`${APK_CERT_SHA256}\` |"
-            echo "| \`Noor-e-Hidayat.apk\` SHA-256 | \`${APK_SHA256}\` |"
-            echo "| \`Noor-e-Hidayat.aab\` SHA-256 | \`${AAB_SHA256}\` |"
-          } >> "${GITHUB_STEP_SUMMARY}"
+            echo "- APK: Noor-e-Hidayat.apk"
+            echo "- Build type: Debug (installable test build)"
+            echo "- Package: com.aistudio.noorehidayat.dyfcff"
+            echo "- No private signing secrets required."
+            echo ""
+            echo "Download the APK from the workflow Artifacts section."
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Remove decoded keystore from runner
-        if: always()
-        run: rm -f "${RUNNER_TEMP}/my-upload-key.jks" "${GITHUB_WORKSPACE}/my-upload-key.jks"
-
-      - name: Upload signed Release APK artifact
+      - name: Upload APK for download
         uses: actions/upload-artifact@v4
         with:
-          name: Noor-e-Hidayat-release-apk
+          name: Noor-e-Hidayat-APK
           path: dist/Noor-e-Hidayat.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload signed Release AAB artifact
+      - name: Upload checksum
         uses: actions/upload-artifact@v4
         with:
-          name: Noor-e-Hidayat-release-aab
-          path: dist/Noor-e-Hidayat.aab
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload SHA-256 checksums artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Noor-e-Hidayat-checksums
+          name: Noor-e-Hidayat-APK-SHA256
           path: dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish verified signed Release to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Noor-e-Hidayat v${{ steps.gradle_meta.outputs.version_name }} (Signed Release)
-          make_latest: true
-          files: |
-            dist/Noor-e-Hidayat.apk
-            dist/Noor-e-Hidayat.aab
-            dist/SHA256SUMS.txt
-          body: |
-            ## Download Noor-e-Hidayat v${{ steps.gradle_meta.outputs.version_name }} (Build ${{ steps.gradle_meta.outputs.version_code }})
-            Tap **`Noor-e-Hidayat.apk`** under **Assets** below to download and install the verified signed release of Noor-e-Hidayat.
-
-            - **Package ID:** `${{ steps.gradle_meta.outputs.application_id }}`
-            - **Signing Cert SHA-256:** `${{ steps.verify_keystore.outputs.keystore_sha256 }}`
-            - **APK SHA-256:** `${{ steps.verify_artifacts.outputs.apk_sha256 }}`
-            - **AAB SHA-256:** `${{ steps.verify_artifacts.outputs.aab_sha256 }}`
-            - Full checksums are attached in **`SHA256SUMS.txt`**.
-
-            **اردو ہدایات:** نیچے **Assets** میں **`Noor-e-Hidayat.apk`** پر کلک کر کے ایپ کا نیا مستند اور تصدیق شدہ ریلیز ورژن ڈاؤن لوڈ اور انسٹال کریں۔
